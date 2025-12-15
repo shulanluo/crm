@@ -1,0 +1,103 @@
+const express = require("express");
+const cors = require("cors");
+const { OpenAI } = require("openai");
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+// 中间件
+app.use(cors());
+app.use(express.json());
+app.use(express.static("public"));
+
+// OpenAI 客户端初始化（如果提供了 API Key）
+let openai = null;
+if (process.env.OPENAI_API_KEY) {
+  openai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY
+  });
+}
+
+// 模拟数据
+const customers = [];
+const todoTasks = [];
+const alerts = [];
+const processes = [];
+
+// 基础路由
+app.get("/", (req, res) => {
+  res.json({ message: "CRM Backend API is running" });
+});
+
+// 健康检查
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
+// Dashboard API
+app.get("/api/dashboard", (req, res) => {
+  res.json({
+    todos: todoTasks,
+    alerts: alerts,
+    stats: {
+      totalCustomers: customers.length,
+      totalTasks: todoTasks.length,
+      totalAlerts: alerts.length
+    }
+  });
+});
+
+// Customers API
+app.get("/api/customers", (req, res) => {
+  res.json({ customers: customers });
+});
+
+// Assistant API
+app.post("/api/assistant", async (req, res) => {
+  try {
+    const { question, context } = req.body;
+    
+    if (openai) {
+      // 如果有 OpenAI API Key，使用真实 API
+      const completion = await openai.chat.completions.create({
+        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: "你是一个专业的CRM系统AI助手，帮助用户处理各种业务问题。"
+          },
+          {
+            role: "user",
+            content: question
+          }
+        ],
+        temperature: 0.7
+      });
+      
+      return res.json({
+        answer: completion.choices[0]?.message?.content || "抱歉，无法生成回答。",
+        suggestions: []
+      });
+    } else {
+      // 模拟响应
+      return res.json({
+        answer: "这是一个模拟的AI助手响应。请配置 OPENAI_API_KEY 环境变量以使用真实的AI功能。",
+        suggestions: []
+      });
+    }
+  } catch (e) {
+    console.error("Error in /api/assistant:", e);
+    return res.status(500).json({
+      answer: "智能助手暂时不可用，请稍后重试。",
+      suggestions: []
+    });
+  }
+});
+
+// 启动服务器
+app.listen(PORT, () => {
+  console.log(`CRM mock backend is running on http://localhost:${PORT}`);
+  if (!openai) {
+    console.log("⚠️  OpenAI API Key not found. AI features will be limited.");
+  }
+});
