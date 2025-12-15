@@ -1,4 +1,39 @@
-# 企业客户清单
+# .gitignore
+
+# Node.js 相关
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 环境变量
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 日志文件
+logs/
+*.log
+*.log.*
+
+# 操作系统和编辑器产生的冗余文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# 编译和构建产生的文件夹
+dist/
+build/
+out/
+coverage/
+
+# 其他你需要忽略的内容可继续补充
+
 
 ## 说明
 - **我行客户**：已在我行开户的客户（isInHouse: true）
